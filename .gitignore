@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+artifacts/
+.coverage
