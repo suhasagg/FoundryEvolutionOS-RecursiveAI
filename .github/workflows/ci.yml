@@ -18,3 +18,5 @@ jobs:
       - run: python -m compileall -q evolution tests
       - run: python -m evolution.cli --db ci.db init
       - run: python -m evolution.cli --db ci.db evolve --dev datasets/dev.json --holdout datasets/holdout.json
+      - run: python -m evolution.cli --db rewrite-ci.db rewrite-init
+      - run: python -m evolution.cli --db rewrite-ci.db rewrite-evolve --dev datasets/dev.json --holdout datasets/holdout.json

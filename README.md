@@ -503,6 +503,42 @@ The test suite covers the local evolution/release cycle, overlapping tasks, hold
 
 Before calling this production-ready, require green CI; independent Azure integration and auth tests; representative benchmark results; privacy and security review; dependency and container scanning; rollback drills; a threat model for malicious data and administrative access; and deployment validation under realistic workload and concurrency. Publish actual findings, not synthetic or estimated gains.
 
+
+## Bounded autonomous application source rewriting
+
+![Application source rewriting](docs/diagrams/source-rewriting.svg)
+
+The source-rewriting subsystem autonomously synthesizes Python source for a pure application-level ticket-routing function. The artifact changes executable routing logic rather than simply selecting a prompt. It does not modify the evolution OS, its optimizer, policy, evaluator, credentials or infrastructure. Generated source is never executed as arbitrary Python: a trusted interpreter evaluates a restricted expression grammar. Deployment requires explicit operator approval.
+
+~~~bash
+foundry-evolution --db rewrite.db rewrite-init
+foundry-evolution --db rewrite.db rewrite-evolve --dev datasets/dev.json --holdout datasets/holdout.json
+foundry-evolution --db rewrite.db rewrite-inspect ARTIFACT_ID
+foundry-evolution --db rewrite.db rewrite-approve RELEASE_ID --actor operator
+foundry-evolution --db rewrite.db rewrite-classify "Receipt request"
+foundry-evolution --db rewrite.db rewrite-export --directory artifacts
+foundry-evolution --db rewrite.db rewrite-rollback RELEASE_ID --actor operator
+~~~
+
+Optional live proposals use --provider foundry --model YOUR_DEPLOYMENT with Azure credentials; live inference remains unverified. The existing provider's 64-token completion cap can truncate proposals, which are rejected by syntax validation. Local generation enumerates a finite space of 48 source templates.
+
+| Layer | Implementation |
+|---|---|
+| Source synthesis | Deterministic templates and optional Foundry expression proposals |
+| AST grammar | Six Boolean inputs, four label literals, if/else and Boolean operators |
+| Runtime | Trusted AST interpreter, no eval/exec, arbitrary calls or imports |
+| Exhaustive totality | All 64 Boolean input combinations |
+| Search | Bounded generations, candidates, model calls, hash deduplication |
+| Independent evaluation | Matched holdout, exact-label accuracy, cohort gate |
+| Holdout ledger | Transactional per-task fingerprints prevent partial reuse within subsystem |
+| Registry | SHA-256 of canonical Python module; integrity verification on read |
+| Release | Pending/approved/rejected/rolled-back, active-baseline check |
+| Export | Approved active artifact written to new file, no overwrite |
+
+The search selects the highest development correct count and compares that single candidate against the original baseline on holdout. Passing requires at least eight matched tasks, a gain in correct answers, and no cohort regression. Proposals receive aggregate development metrics only, never task text or holdout labels. The release changes a local source pointer after explicit approval; the classification command then uses that approved artifact through the interpreter. The exported file is intended for separately reviewed integration.
+
+This feature is bounded application source synthesis, not unrestricted autonomous self-modification. Authenticated approvers, independent evaluation services, distributed quotas, signatures, production benchmarks and live Azure testing remain necessary for enterprise deployment. See [design](docs/source-rewriting.md) and [tests](tests/test_rewrite.py).
+
 ## Honest scope
 
-Implemented: bounded configuration evolution, real inference adapter, graph lineage, deterministic evaluation, budget, governance, audit and rollback. Not implemented: autonomous source-code rewriting, reinforcement learning of weights, recursive optimizer rewriting, signed attestations, live canary traffic, Copilot private integration or a distributed production control plane. No claimed benchmark results beyond the synthetic local workload. See [design details](docs/design.md) and [operational runbook](docs/runbook.md).
+Implemented: bounded configuration evolution, real inference adapter, graph lineage, deterministic evaluation, budget, governance, audit and rollback. Not implemented: unrestricted source-code rewriting or rewriting the OS itself, reinforcement learning of weights, recursive optimizer rewriting, signed attestations, live canary traffic, Copilot private integration or a distributed production control plane. No claimed benchmark results beyond the synthetic local workload. See [design details](docs/design.md) and [operational runbook](docs/runbook.md).
