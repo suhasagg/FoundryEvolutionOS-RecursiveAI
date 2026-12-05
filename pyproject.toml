@@ -11,5 +11,6 @@ dependencies = []
 azure = ["azure-identity>=1.17,<2"]
 [project.scripts]
 foundry-evolution = "evolution.cli:main"
+foundry-source-review = "evolution.source_proposals:main"
 [tool.setuptools.packages.find]
 include = ["evolution*"]

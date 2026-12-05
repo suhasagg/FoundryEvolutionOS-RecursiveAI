@@ -35,7 +35,10 @@ class Local:
 
 class Foundry:
     """Azure OpenAI-compatible v1 Chat Completions. Operator-owned deployments only."""
-    def __init__(self, base_url, api_key=None, token_provider=None, timeout=30):
+    def __init__(self, base_url, api_key=None, token_provider=None, timeout=30, max_completion_tokens=64):
+        if type(max_completion_tokens) is not int or not 1<=max_completion_tokens<=8192:
+            raise ValueError("invalid completion budget")
+        self.max_completion_tokens=max_completion_tokens
         u=urlparse(base_url)
         if u.scheme!="https" or not u.hostname or u.username or u.password or u.query or u.fragment or u.port not in (None,443):
             raise ValueError("HTTPS Foundry resource endpoint required")
@@ -51,7 +54,7 @@ class Foundry:
         headers={"Content-Type":"application/json"}
         if self.api_key: headers["api-key"]=self.api_key
         else: headers["Authorization"]="Bearer "+self.token_provider()
-        payload={"model":model,"messages":[{"role":"system","content":system},{"role":"user","content":text}],"max_completion_tokens":64}
+        payload={"model":model,"messages":[{"role":"system","content":system},{"role":"user","content":text}],"max_completion_tokens":self.max_completion_tokens}
         start=time.monotonic()
         # No redirect: do not forward Azure credentials to other hosts.
         from urllib.request import build_opener, HTTPRedirectHandler
@@ -65,9 +68,9 @@ class Foundry:
         if not isinstance(answer,str): raise ValueError("invalid completion")
         return Response(answer,tokens,(time.monotonic()-start)*1000)
 
-def from_env():
+def from_env(max_completion_tokens=64):
     url=os.environ["FOUNDRY_BASE_URL"]
     key=os.getenv("FOUNDRY_API_KEY")
-    if key: return Foundry(url,api_key=key)
+    if key: return Foundry(url,api_key=key,max_completion_tokens=max_completion_tokens)
     from azure.identity import DefaultAzureCredential, get_bearer_token_provider
-    return Foundry(url,token_provider=get_bearer_token_provider(DefaultAzureCredential(),"https://cognitiveservices.azure.com/.default"))
+    return Foundry(url,token_provider=get_bearer_token_provider(DefaultAzureCredential(),"https://cognitiveservices.azure.com/.default"),max_completion_tokens=max_completion_tokens)

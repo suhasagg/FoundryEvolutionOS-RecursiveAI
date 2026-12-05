@@ -539,6 +539,46 @@ The search selects the highest development correct count and compares that singl
 
 This feature is bounded application source synthesis, not unrestricted autonomous self-modification. Authenticated approvers, independent evaluation services, distributed quotas, signatures, production benchmarks and live Azure testing remain necessary for enterprise deployment. See [design](docs/source-rewriting.md) and [tests](tests/test_rewrite.py).
 
+
+## OS source change proposals — general Python modules
+
+![OS source change review architecture](docs/diagrams/os-source-review.svg)
+
+In addition to the bounded application rule synthesizer, a separate source-review tool can generate general Python replacement source for operator-selected Foundry Evolution OS modules, such as evolution/engine.py, evolution/domain.py, or new test modules. This is a review-only code-authoring capability: it never executes, imports, applies, commits or deploys generated changes. It is not unrestricted recursive self-modification.
+
+### Run with Microsoft Foundry
+
+~~~bash
+pip install -e '.[azure]'
+export FOUNDRY_BASE_URL=https://YOUR-RESOURCE.openai.azure.com/openai/v1
+foundry-source-review --root . propose \
+  --file evolution/engine.py \
+  --new-file tests/test_candidate_search.py \
+  --objective "Improve deterministic candidate ordering and propose regression tests" \
+  --model YOUR_DEPLOYMENT \
+  --output source-review.json
+foundry-source-review --root . verify --bundle source-review.json
+~~~
+
+The operator must consent to transmitting the selected source to the configured Azure model. Do not include secrets or proprietary source without authorization. The model receives a bounded snapshot and objective, not shell access, credentials, repository write permission or a deployment tool. An offline ingest command accepts the same JSON proposal format for deterministic tests and external review workflows.
+
+### System design
+
+| Component | Behavior |
+|---|---|
+| Snapshot reader | Explicit direct Python modules in evolution/ or tests/; no symlinks, 1–4 files, bounded size |
+| Proposal gateway | One Foundry completion, maximum 8192 output tokens, no tools |
+| Schema validator | Strict JSON keys, duplicate-key rejection, path scope, original SHA-256 |
+| Syntax validator | Parses Python AST without executing generated source |
+| Review artifact | Full source, unified diff, candidate and original hashes, model usage |
+| Evidence status | Syntax and scope checks passed; tests, execution and security review not run |
+| Re-verification | Rebuilds bundle against current source; rejects stale or altered evidence |
+| Release authority | External human-controlled review and existing CI; no automated apply or deploy |
+
+Candidate code can express general Python changes, but syntax validity is not a safety or correctness proof. Review artifacts are untrusted and must not be executed automatically. The model instruction requests preservation of security and approval logic; this is not an enforced semantic guarantee. A separate reviewer must assess the entire change. No candidate is granted authority to rewrite the running system, change its controls or decide its own release. A successful review artifact is not a successful test or production deployment.
+
+See [source-review design](docs/os-source-review.md) and [tests](tests/test_source_proposals.py).
+
 ## Honest scope
 
 Implemented: bounded configuration evolution, real inference adapter, graph lineage, deterministic evaluation, budget, governance, audit and rollback. Not implemented: unrestricted source-code rewriting or rewriting the OS itself, reinforcement learning of weights, recursive optimizer rewriting, signed attestations, live canary traffic, Copilot private integration or a distributed production control plane. No claimed benchmark results beyond the synthetic local workload. See [design details](docs/design.md) and [operational runbook](docs/runbook.md).
