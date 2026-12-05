@@ -1,0 +1,68 @@
+[
+  {
+    "id": "test0",
+    "text": "Payment declined",
+    "expected": "billing",
+    "cohort": "finance"
+  },
+  {
+    "id": "test1",
+    "text": "Subscription charged twice",
+    "expected": "billing",
+    "cohort": "finance"
+  },
+  {
+    "id": "test2",
+    "text": "Need a receipt for purchase",
+    "expected": "billing",
+    "cohort": "finance"
+  },
+  {
+    "id": "test3",
+    "text": "Password reset",
+    "expected": "access",
+    "cohort": "identity"
+  },
+  {
+    "id": "test4",
+    "text": "Authorization failed",
+    "expected": "access",
+    "cohort": "identity"
+  },
+  {
+    "id": "test5",
+    "text": "User locked out",
+    "expected": "access",
+    "cohort": "identity"
+  },
+  {
+    "id": "test6",
+    "text": "Application unavailable",
+    "expected": "outage",
+    "cohort": "reliability"
+  },
+  {
+    "id": "test7",
+    "text": "Request timeout",
+    "expected": "outage",
+    "cohort": "reliability"
+  },
+  {
+    "id": "test8",
+    "text": "API returning 503",
+    "expected": "outage",
+    "cohort": "reliability"
+  },
+  {
+    "id": "test9",
+    "text": "Please add dark mode",
+    "expected": "other",
+    "cohort": "general"
+  },
+  {
+    "id": "test10",
+    "text": "Where is the documentation",
+    "expected": "other",
+    "cohort": "general"
+  }
+]

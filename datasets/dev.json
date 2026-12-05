@@ -1,0 +1,68 @@
+[
+  {
+    "id": "dev0",
+    "text": "Invoice question",
+    "expected": "billing",
+    "cohort": "finance"
+  },
+  {
+    "id": "dev1",
+    "text": "Unexpected charged amount",
+    "expected": "billing",
+    "cohort": "finance"
+  },
+  {
+    "id": "dev2",
+    "text": "Receipt request",
+    "expected": "billing",
+    "cohort": "finance"
+  },
+  {
+    "id": "dev3",
+    "text": "Login failure",
+    "expected": "access",
+    "cohort": "identity"
+  },
+  {
+    "id": "dev4",
+    "text": "Account locked",
+    "expected": "access",
+    "cohort": "identity"
+  },
+  {
+    "id": "dev5",
+    "text": "Cannot sign in",
+    "expected": "access",
+    "cohort": "identity"
+  },
+  {
+    "id": "dev6",
+    "text": "Service down",
+    "expected": "outage",
+    "cohort": "reliability"
+  },
+  {
+    "id": "dev7",
+    "text": "Gateway 503",
+    "expected": "outage",
+    "cohort": "reliability"
+  },
+  {
+    "id": "dev8",
+    "text": "System offline",
+    "expected": "outage",
+    "cohort": "reliability"
+  },
+  {
+    "id": "dev9",
+    "text": "Feature suggestion",
+    "expected": "other",
+    "cohort": "general"
+  },
+  {
+    "id": "dev10",
+    "text": "How to change theme",
+    "expected": "other",
+    "cohort": "general"
+  }
+]

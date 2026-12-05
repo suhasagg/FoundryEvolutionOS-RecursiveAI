@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "foundry-evolution-os"
+version = "0.1.0"
+description = "Governed agent configuration evolution and experiment lineage for Microsoft Foundry"
+requires-python = ">=3.11"
+dependencies = []
+[project.optional-dependencies]
+azure = ["azure-identity>=1.17,<2"]
+[project.scripts]
+foundry-evolution = "evolution.cli:main"
+[tool.setuptools.packages.find]
+include = ["evolution*"]
